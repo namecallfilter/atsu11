@@ -1,0 +1,62 @@
+name: atsumaru
+
+on:
+  schedule:
+    - cron: '23 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: atsumaru
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup
+        with:
+          signing-key: ${{ secrets.BUNDLE_SIGNING_KEY_B64 }}
+
+      - name: Check the latest Atsumaru
+        id: check
+        run: node .github/scripts/atsumaru.mjs
+
+      - name: Commit and tag the new version
+        id: publish
+        if: steps.check.outputs.status == 'updated'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          latest=$(git describe --tags --abbrev=0 --match 'v*')
+          tag=${latest%.*}.$((${latest##*.} + 1))
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "feat: support Atsumaru $VERSION" apps/atsu
+          git tag "$tag"
+          git push origin HEAD "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Open an issue
+        if: steps.check.outputs.status == 'conflict'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Atsumaru ${{ steps.check.outputs.version }} needs a look
+        run: |
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq length)
+          [ "$open" != 0 ] || gh issue create --title "$TITLE" --body-file build/atsumaru.md
+
+  # A tag pushed with the workflow's own token starts no other workflow, so the release is called.
+  release:
+    needs: check
+    if: needs.check.outputs.tag
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.check.outputs.tag }}
+    secrets: inherit

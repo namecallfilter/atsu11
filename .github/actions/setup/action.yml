@@ -1,0 +1,28 @@
+name: Set up the build
+description: Java, Gradle, the Reseam CLI of the plugin's version, and the bundle signing key.
+
+inputs:
+  signing-key:
+    description: The bundle signing key file, base64 encoded.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 17
+
+    - uses: gradle/actions/setup-gradle@v6
+
+    - shell: bash
+      env:
+        SIGNING_KEY: ${{ inputs.signing-key }}
+      run: |
+        version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
+        curl -fsSL -o "$RUNNER_TEMP/reseam" "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
+        chmod +x "$RUNNER_TEMP/reseam"
+        echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/bundle-signing.key"
+        echo "RESEAM_BIN=$RUNNER_TEMP/reseam" >> "$GITHUB_ENV"
+        echo "RESEAM_BUNDLE_KEY=$RUNNER_TEMP/bundle-signing.key" >> "$GITHUB_ENV"

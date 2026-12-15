@@ -1,0 +1,5 @@
+[bundle]
+name = "atsu-reader"
+author = "atsu11"
+description = "Link Atsumaru novels to books in ElevenReader."
+format_version = 1

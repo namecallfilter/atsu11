@@ -1,0 +1,4 @@
+<resources>
+    <string name="eleven_reader">ElevenReader</string>
+    <string name="eleven_reader_description">Choose an ElevenReader book for each novel and play from the current passage.</string>
+</resources>
