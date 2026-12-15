@@ -22,7 +22,7 @@ A [Reseam](https://reseam.app) patch source for Atsumaru. Its one patch, **Eleve
    bfdf6d29f7c339d0ff77f303eac1f46eb674a659f85aa3ea0cfff22b799d62fe
    ```
 
-2. Patch the Atsumaru APK of the version listed above with **ElevenReader** on.
+2. Patch Atsumaru with **ElevenReader** on. Under **APK**, choose **Installed version**, with the Atsumaru on your phone at the version listed above. Manager's default, a download from APKCube, fails with "Server error 403".
 3. To keep your regular Atsumaru, also turn on **Change package name** from Reseam's own patches. The patched app then installs next to it under the same name, with its own settings and login. Without it the patched app keeps Atsumaru's package name, and Android refuses to install it over the original because the two are signed differently.
 
 ## Listening
