@@ -27,7 +27,9 @@ jobs:
 
       - name: Check the latest Atsumaru
         id: check
-        run: node .github/scripts/atsumaru.mjs
+        run: |
+          npm install --prefix .github/scripts --no-save --package-lock=false --ignore-scripts wreq-js@3.3.0
+          node .github/scripts/atsumaru.mjs
 
       - name: Commit and tag the new version
         id: publish

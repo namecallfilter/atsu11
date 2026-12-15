@@ -4,13 +4,15 @@
 //   node .github/scripts/atsumaru.mjs            the daily check
 //   node .github/scripts/atsumaru.mjs --accept   after fixing a conflict: record the release as supported
 //
-// Needs JAVA_HOME, ANDROID_HOME and the Reseam CLI (RESEAM_BIN, or `reseam` on PATH).
+// Needs JAVA_HOME, ANDROID_HOME, the Reseam CLI (RESEAM_BIN, or `reseam` on PATH) and wreq-js, installed the way
+// .github/workflows/atsumaru.yml does.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
+import { fetch } from 'wreq-js';
 
 const API = 'https://atsu.moe/api/android/latest';
 const CDN = 'https://cdn.atsu.moe/static/';
@@ -115,9 +117,9 @@ function declares(app, owner, member) {
     return !!found && (found.declares.has(member) || found.parents.some(parent => declares(app, parent, member)));
 }
 
-// atsu.moe turns away Node's default User-Agent.
+// atsu.moe turns away Node's own fetch.
 async function download(url) {
-    const response = await fetch(url, {headers: {'User-Agent': 'atsu-reader-check'}});
+    const response = await fetch(url, {browser: 'chrome'});
     if (!response.ok) {
         const mitigated = response.headers.get('cf-mitigated') ?? 'no cf-mitigated';
         throw new Error(`${url} answered ${response.status} (${mitigated}): ${(await response.text()).slice(0, 300)}`);
