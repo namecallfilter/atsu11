@@ -114,9 +114,29 @@
         return letter < 0 ? atsu.text.length : letter;
     }
 
+    // Pairs the letters of two differing stretches so that the fewest are changed, added or dropped. That pairs
+    // a replaced word with its replacement.
+    function bridge(ours, theirs, link) {
+        const width = theirs.length + 1, costs = new Uint16Array((ours.length + 1) * width);
+        const change = (i, j) => costs[(i - 1) * width + j - 1] + (ours[i - 1] === theirs[j - 1] ? 0 : 1);
+        for (let i = 0; i <= ours.length; i++) {
+            for (let j = 0; j <= theirs.length; j++) {
+                costs[i * width + j] = i && j
+                    ? Math.min(change(i, j), costs[(i - 1) * width + j] + 1, costs[i * width + j - 1] + 1) : i + j;
+            }
+        }
+        let i = ours.length, j = theirs.length;
+        while (i && j) {
+            const cost = costs[i * width + j];
+            if (cost === change(i, j)) link(--i, --j);
+            else if (cost === costs[i * width + j - 1] + 1) j--;
+            else i--;
+        }
+    }
+
     // Reader's offsets and Atsu's can't be compared: the editions differ by a few words and Reader counts
-    // extra characters between paragraphs. Their letters are paired in order instead, and after a difference
-    // both sides skip to the nearest place where the next dozen letters agree again.
+    // extra characters between paragraphs. Their letters are paired in order instead. At a difference, the
+    // nearest place where the next dozen letters agree again is found, and the letters before it are bridged.
     function pair(chapter, atsu, first, reader) {
         const size = 12, reach = 400;
         const ours = atsu.text, theirs = reader.text;
@@ -129,14 +149,17 @@
         const to = new Int32Array(theirs.length).fill(-1), from = new Int32Array(ours.length).fill(-1);
         const begin = letterOf(atsu, first);
         let i = begin, j = 0, paired = 0;
+        const link = (i, j) => {
+            from[i] = j;
+            to[j] = i;
+            if (ours[i] === theirs[j]) paired++;
+        };
         while (i < ours.length && j < theirs.length) {
             if (ours[i] === theirs[j]) {
-                from[i] = j;
-                to[j++] = i++;
-                paired++;
+                link(i++, j++);
                 continue;
             }
-            let cost = reach + 1, ahead = 1, behind = 1;
+            let ahead = ours.length - i, behind = theirs.length - j, cost = Math.min(ahead + behind, reach + 1);
             for (let skip = 0; skip < cost && i + skip + size <= ours.length; skip++) {
                 const found = runs.get(ours.slice(i + skip, i + skip + size))?.find(place => place >= j);
                 if (found === undefined || skip + found - j >= cost) continue;
@@ -144,6 +167,8 @@
                 ahead = skip;
                 behind = found - j;
             }
+            if (cost > reach) ahead = behind = 1;
+            else bridge(ours.slice(i, i + ahead), theirs.slice(j, j + behind), (a, b) => link(i + a, j + b));
             i += ahead;
             j += behind;
         }
@@ -171,7 +196,10 @@
                 end = reader.symbols[symbol].end;
             }
             if (j === theirs.length) break;
-            const word = to[j] < 0 ? -1 : atsu.owner[to[j]];
+            // Extra letters go with the next paired one of their word.
+            let next = j;
+            while (to[next] < 0 && reader.start[next + 1] === reader.start[j]) next++;
+            const word = to[next] < 0 ? -1 : atsu.owner[to[next]];
             mark(j && reader.start[j] === reader.start[j - 1] ? reader.at[j] : reader.start[j], word);
             if (word >= 0) end = reader.at[j] + 1;
         }

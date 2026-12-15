@@ -378,6 +378,28 @@ test('a sentence only one edition has does not derail the words after it', async
   assert.deepEqual(result.messages.slice(-1), [wordAt(chapter, 2, 'blade')]);
 });
 
+test('a word one edition replaced, repeated or misspelled still moves the highlight', async () => {
+  const atsu = ['It almost seemed as if...', 'As if the key to the Transcendent was literally willing it into existence.'];
+  const section = chapterMarkup('Chapter 7',
+    ['It almost seemed seemed as if…', 'That the key to the Transvendent was literally willing it into existence.']);
+  const result = await match('', {
+    title: 'Chapter 7', paragraphs: atsu, props: {htmlSections: {sections: [section]}},
+    async after({reader}) {
+      reader.word('seemed ', offsetOf(section, 'seemed'));
+      reader.word('seemed ', offsetOf(section, 'seemed', 1));
+      reader.word('as ', offsetOf(section, 'as'));
+      reader.word('if ', offsetOf(section, 'if…'));
+      reader.word('That ', offsetOf(section, 'That'));
+      reader.word('key ', offsetOf(section, 'key'));
+      reader.word('Transvendent ', offsetOf(section, 'Transvendent'));
+    },
+  });
+  assert.deepEqual(result.messages.slice(-6), [
+    wordAt(atsu, 0, 'seemed'), wordAt(atsu, 0, 'as'), wordAt(atsu, 0, 'if...'), wordAt(atsu, 1, 'As'),
+    wordAt(atsu, 1, 'key'), wordAt(atsu, 1, 'Transcendent'),
+  ]);
+});
+
 for (const [label, title] of [['its title', 'Chapter 7: The Blessing'], ['its text', 'Vol. 2 Ch. 7']]) {
   test('a chapter Reader split into several sections is found by ' + label + ' and followed across them', async () => {
     const {sections, options} = titled({
