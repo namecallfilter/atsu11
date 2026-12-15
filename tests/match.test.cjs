@@ -378,6 +378,23 @@ test('a sentence only one edition has does not derail the words after it', async
   assert.deepEqual(result.messages.slice(-1), [wordAt(chapter, 2, 'blade')]);
 });
 
+for (const [label, title] of [['its title', 'Chapter 7: The Blessing'], ['its text', 'Vol. 2 Ch. 7']]) {
+  test('a chapter Reader split into several sections is found by ' + label + ' and followed across them', async () => {
+    const {sections, options} = titled({
+      title, paragraph: 1,
+      async after({reader}) {
+        reader.word('cold. ', offsetOf(whole, 'cold.'));
+      },
+    });
+    const [before, whole] = sections;
+    before.html = markup('Nothing here is like the chapter after it.');
+    sections.splice(1, 1, ...whole.html.split(/(?=<p>)/).map((html, part) => ({html, title: part ? null : whole.title})));
+    const result = await match('', options);
+    assert.deepEqual(result.sought, [offsetOf(whole, 'Was')]);
+    assert.equal(result.messages.at(-1), wordAt(chapter, 3, 'cold.'));
+  });
+}
+
 test('playing from a later spot in the same chapter seeks without searching again', async () => {
   const {sections, options} = titled({
     async after({play, reader}) {

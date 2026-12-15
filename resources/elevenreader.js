@@ -44,6 +44,13 @@
     if (!Array.isArray(sections) || !sections.length ||
         !sections.every(section => typeof section?.html === 'string') ||
         !sections.some(section => section.html)) return send('unavailable');
+    // Reader splits a long chapter into several sections and titles only the first.
+    const chapters = [];
+    for (const section of sections) {
+        if (!chapters.length || section.title != null) chapters.push([]);
+        chapters.at(-1).push(section);
+    }
+    const markup = chapter => chapter.map(section => section.html).join('');
 
     const words = text => text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
     const key = text => words(text).join('');
@@ -225,8 +232,8 @@
 
     async function locate(request, atsu, first, token) {
         const title = key(request.title ?? '');
-        const titled = title ? sections.filter(section => key(section.title ?? '') === title) : [];
-        const found = titled.length === 1 && pair(request.id, atsu, 0, readerText(titled[0].html));
+        const titled = title ? chapters.filter(([section]) => key(section.title ?? '') === title) : [];
+        const found = titled.length === 1 && pair(request.id, atsu, 0, readerText(markup(titled[0])));
         if (found) return found;
 
         let pausing;
@@ -239,7 +246,7 @@
         offPlaying();
         if (typeof offset !== 'number') return offset;
         const mark = 'c="' + offset + '"';
-        const html = sections.find(section => section.html.includes(mark)).html;
+        const html = markup(chapters.find(chapter => chapter.some(section => section.html.includes(mark))));
         const start = html.lastIndexOf('<span', html.indexOf(mark));
         const length = (atsu.words.length - first + 200) * 96;
         return pair(request.id, atsu, first, readerText(html.slice(start, start + length))) ?? 'manual';
@@ -338,7 +345,8 @@
         // Reader virtualizes chapters. Opening its Find UI parses the entire book a second time.
         const radius = 2048;
         let frame = performance.now();
-        for (const {html} of sections) {
+        for (const chapter of chapters) {
+            const html = markup(chapter);
             let covered = 0;
             for (const {index} of html.matchAll(hit)) {
                 if (index < covered) continue;
