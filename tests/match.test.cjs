@@ -346,6 +346,38 @@ test('words one edition joins around a dash are still followed one by one', asyn
   ]);
 });
 
+for (const [label, theirs, ours, dash, letter, narration] of [
+  ['the word after a dash waits out the pause Reader spreads over it',
+    'with—the', 'with — the', 0.2, 0.2, [[1.25, 'with'], [1.5, 'with'], [1.7, 'the']]],
+  ['a contraction after a dash waits out the pause spread over all of it',
+    'with—don’t', 'with — don’t', 0.2, 0.2, [[1.25, 'with'], [1.7, 'with'], [2, 'don’t']]],
+  ['the word after a dash is followed at once when Reader keeps the pause on the dash',
+    'with—the', 'with — the', 0.8, 0.04, [[1.81, 'the']]],
+  ['a word Reader joins to the one before it without a dash is followed at once',
+    'anyone', 'any one', 0, 0.1, [[1.05, 'one']]],
+]) {
+  test(label, async () => {
+    const text = words => [`It was hard to deal ${words} whom she needed to defeat.`];
+    const atsu = text(ours), section = chapterMarkup('Chapter 7', text(theirs));
+    const [before, after] = [ours.split(' ')[0], ours.split(' ').at(-1)];
+    const start = offsetOf(section, theirs), from = start + theirs.indexOf(after);
+    const reader = readerPlayer();
+    const timeline = {alignmentSecAt: offset => 1 + dash + (offset - from) * letter};
+    reader.ttsEngine = {narrationTimeline: () => timeline};
+    await match('', {
+      title: 'Chapter 7', paragraphs: atsu, reader, props: {htmlSections: {sections: [section]}},
+      async after({messages}) {
+        reader.word(before, start);
+        for (const [now, word] of narration) {
+          timeline.alignmentSec = now;
+          reader.word(after, from + Math.floor((now - 1 - dash) / letter));
+          assert.equal(messages.at(-1), wordAt(atsu, 0, word));
+        }
+      },
+    });
+  });
+}
+
 test('a word without letters is followed when both editions have it', async () => {
   const text = ['The rune said [???] and then ❖ nothing more. Was it [???] again?'];
   const section = chapterMarkup('Chapter 7', ['The rune said [???] and then nothing more. Was it [???] again?']);

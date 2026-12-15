@@ -175,11 +175,13 @@
         if (paired * 2 < ours.length - begin) return null;
 
         // The places in Reader's text where the narrated word changes, and the word of Atsu's each one shows.
-        const marks = [], shows = [];
-        const mark = (place, word) => {
+        // One after a dash inside a word of Reader's, such as "the" in "with—the", also has the place where it ends.
+        const marks = [], shows = [], joined = [];
+        const mark = (place, word, until) => {
             if (shows.at(-1) === word) return;
             marks.push(place);
             shows.push(word);
+            joined.push(until);
         };
         let end = 0, symbol = 0, taken = first - 1;
         for (let j = 0; j <= theirs.length; j++) {
@@ -200,10 +202,17 @@
             let next = j;
             while (to[next] < 0 && reader.start[next + 1] === reader.start[j]) next++;
             const word = to[next] < 0 ? -1 : atsu.owner[to[next]];
-            mark(j && reader.start[j] === reader.start[j - 1] ? reader.at[j] : reader.start[j], word);
+            const inside = j && reader.start[j] === reader.start[j - 1];
+            let until;
+            if (inside && reader.at[j] - reader.at[j - 1] > 1) {
+                let last = j;
+                while (reader.start[last + 1] === reader.start[j] && atsu.owner[to[last + 1]] === word) last++;
+                until = reader.at[last] + 1;
+            }
+            mark(inside ? reader.at[j] : reader.start[j], word, until);
             if (word >= 0) end = reader.at[j] + 1;
         }
-        return {id: chapter, atsu, first, reader, from, marks, shows, end};
+        return {id: chapter, atsu, first, reader, from, marks, shows, joined, end};
     }
 
     let turn = 0, chapter, spoken, offState, offPlace;
@@ -215,9 +224,16 @@
     }
     window.addEventListener('pagehide', clear, {once: true});
 
+    // Reader can spread the pause at the dash of "with—the" evenly over "—the", so "the" would light up while the
+    // voice still pauses. Few words take more than 70 ms a letter, so the time "the" has beyond that is the pause.
+    function pausing(from, until) {
+        const timeline = player.ttsEngine?.narrationTimeline?.();
+        return timeline?.alignmentSec < timeline?.alignmentSecAt?.(until) - (until - from) * 0.07;
+    }
+
     function narrating(place) {
         if (!chapter || place == null) return;
-        const {atsu, marks, shows, end} = chapter;
+        const {atsu, marks, shows, joined, end} = chapter;
         if (place >= end) {
             chapter = null;
             return send('end');
@@ -228,6 +244,7 @@
             if (marks[middle] <= place) low = middle + 1;
             else high = middle;
         }
+        if (place < joined[low - 1] && pausing(marks[low - 1], joined[low - 1])) low--;
         const word = low ? shows[low - 1] : -1;
         if (word < 0 || word === spoken) return;
         spoken = word;
