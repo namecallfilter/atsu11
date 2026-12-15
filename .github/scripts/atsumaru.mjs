@@ -118,7 +118,10 @@ function declares(app, owner, member) {
 // atsu.moe turns away Node's default User-Agent.
 async function download(url) {
     const response = await fetch(url, {headers: {'User-Agent': 'atsu-reader-check'}});
-    if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+    if (!response.ok) {
+        const mitigated = response.headers.get('cf-mitigated') ?? 'no cf-mitigated';
+        throw new Error(`${url} answered ${response.status} (${mitigated}): ${(await response.text()).slice(0, 300)}`);
+    }
     return response;
 }
 
