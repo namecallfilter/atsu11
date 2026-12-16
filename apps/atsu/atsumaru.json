@@ -1,26 +1,26 @@
 {
   "apk": {
-    "key": "android/95/17e482be38022998/atsu-arm64-v8a.apk",
-    "sha256": "17e482be38022998fb7df3c7a5d1404d72ed719ef39eee3767ad2b0776c2d729"
+    "key": "android/96/88ab6729eb939d10/atsu-arm64-v8a.apk",
+    "sha256": "88ab6729eb939d101aa660fbb0313ec38f73cab82d61b405f4e5c01badb7edf8"
   },
   "watched": {
-    "moe.atsu.novel.NovelTts*": "e24653f5b4b3c91e5640c9aef14be8dedea8f494ba45d7e3baaf22a3c6db3e99",
+    "moe.atsu.novel.NovelTts*": "efddc9759d0d51e5572106d97e8f7c91c62cf6e5fab38768f4d1b4de0ce4eb57",
     "moe.atsu.novel.SpokenSpot*": "2426c7def090d7f9d0cfe9877a7f30ed9675c65db9f5e8a156be0120fb4e07e7",
-    "moe.atsu.novel.NovelChapter*": "8fff2c090cced456a89742484a291432898860e81afb81ab97cd15e6d3b2a6d4",
-    "moe.atsu.novel.NovelChapterStore*": "4476199f8d0830c6262caecebcf0834f972254edd7de5d3c91a41d35becb1778",
-    "moe.atsu.novel.NovelPublicationKt*": "27fae8c659c60036cc2aaf610acce09dcd3f19790e4e0cb5b0ae9943976006c9",
+    "moe.atsu.novel.NovelChapter*": "2735c2faf71308e69e33b4bb7914f3447f72b507c713fc4591ce94e901ba5088",
+    "moe.atsu.novel.NovelChapterStore*": "8bcaccb4dbc63aad5a906f05c44d43a83ab6180a0e334eb8edeaac0b5c45eab7",
+    "moe.atsu.novel.NovelPublicationKt*": "3a881330914b0e72d5b48b0240327b4a1334502462ddd15e50e2a784aeb3d6ca",
     "moe.atsu.novel.NovelReaderModel#tts": "bc335fb11f813080659a541a360a03b2bfd814bc64ff05553c5acfa570c3642d",
     "moe.atsu.novel.NovelReaderModel#getTts": "f34e81f9201b2b4d6d07728785ef13fd515fd42b5273bd7e32cdd09983bf1631",
-    "moe.atsu.novel.NovelReaderKt#markSpoken": "4836624dea5e90ee4c125def8b15c229d5e4dffb1ee21a9b789799de9d54aca2",
+    "moe.atsu.novel.NovelReaderKt#markSpoken": "35544ecbedfcd2276651e3bb138d28ad2e8c891b58ed9e58ef56843bd1d0b92c",
     "moe.atsu.novel.NovelReaderKt#paragraphSelector": "8edb5cadeb25338e62b1887abb91b6932605d53af941c2551ac02a1cf385e53f",
     "moe.atsu.novel.NovelReaderActivity#listen": "ecb0220376f8ada58495d3c61fcc29a7e430a4c385eaede69360e3b248431a03",
     "moe.atsu.novel.NovelReaderActivity#setSheet": "deda0088b3848b6a703ab51d8c2bbb9d4bb19fdd32ba1cf062e1995fcd0bb0d0",
-    "moe.atsu.novel.NovelReaderActivity#showSpoken": "c22f10e69703cd50aac2a39648a431e47ebb61b9952c4baea48ee78edb73e0b0",
-    "moe.atsu.novel.NovelReaderActivity#detachFromSpoken": "7a62aa816f06f809e51ca0b1653b12127437477304776d559303ec8d7f7607ee",
+    "moe.atsu.novel.NovelReaderActivity#showSpoken": "c7bb2f1ffb662e73a8c23e79f8814dc6fc03d60bd8d678ad6d7bc5410e1e412a",
+    "moe.atsu.novel.NovelReaderActivity#detachFromSpoken": "6c1a07c1679519be004af83bfc83d0ec82694d62006b6a7a4c2e732fbac04411",
     "moe.atsu.novel.NovelReaderActivity#dispatchTouchEvent": "32cbf9f5e9018bd1084f326b8f08242e0626ed070a731936960b7279326ecfad",
     "moe.atsu.novel.NovelReaderActivity#pageWebView": "d89ca278c4db004e3e5e51c9e2534af22bf4ee4ab5fe1bc2e63fcac12d47176d",
     "moe.atsu.novel.NovelReaderActivity#getChrome": "f4c3c0c723c4c447c77dcd423ea5e1cfb81982e432c288706a4b2e853b483010",
-    "moe.atsu.novel.NovelReaderActivity#BackToPlayback-TDGSqEk": "51ce173c796d57a0bfedd4cd99e96374de5eda466286c5d38f01a847ded9fd40",
+    "moe.atsu.novel.NovelReaderActivity#BackToPlayback-TDGSqEk": "3a92d6b704c4b5b9f0e4a9e1fc88a41a13af512c0cc3e2dba9258cb612c79547",
     "org.readium.r2.navigator.R2WebView#onTouchEvent": "06cf51e130c6c47ef22581945aa0836bc1d484420ebc52c6ee97fae20237b47c"
   }
 }

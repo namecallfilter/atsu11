@@ -9,7 +9,7 @@ private val chrome = klass("moe.atsu.novel.NovelReaderActivity").method("getChro
 
 val elevenReader = patch(Strings.elevenReader) {
     description(Strings.elevenReaderDescription)
-    compatibleWith("moe.atsu"("1.0.64"))
+    compatibleWith("moe.atsu"("1.0.65"))
 
     execute {
         val activity = "moe.atsu.novel.NovelReaderActivity"
