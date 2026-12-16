@@ -6,7 +6,7 @@ A [Reseam](https://reseam.app) patch source for Atsumaru. Its one patch, **Eleve
 
 <!-- patches:start -->
 
-### `moe.atsu` 1.0.64
+### `moe.atsu` 1.0.65
 
 | Patch | What it does |
 |---|---|
