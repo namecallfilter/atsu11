@@ -12,6 +12,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writ
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
+import { stripVTControlCharacters } from 'node:util';
 import { fetch } from 'wreq-js';
 
 const API = 'https://atsu.moe/api/android/latest';
@@ -32,7 +33,7 @@ class Conflict extends Error {}
 function run(failure, command, args, options) {
     const result = spawnSync(command, args, {encoding: 'utf8', maxBuffer: 1 << 28, ...options});
     if (result.error) throw result.error;
-    const log = result.stdout + result.stderr;
+    const log = stripVTControlCharacters(result.stdout + result.stderr);
     if (result.status) throw new Conflict(`${failure}\n\n\`\`\`text\n${log.trim().split('\n').slice(-40).join('\n')}\n\`\`\``);
     return log;
 }
@@ -44,7 +45,8 @@ function extract(archive, names, into) {
 }
 
 // Reads `dexdump -d`: for every class its parent, what it declares, and for the classes `keep` picks the code,
-// without the addresses, pool indexes and debug records that differ between two builds of the same source.
+// without the addresses, pool indexes and debug records that differ between two builds of the same source, and
+// without the numbers of R8's synthetic lambdas, which shift when unrelated code changes.
 async function dexdump(files, keep) {
     const tools = join(process.env.ANDROID_HOME, 'build-tools');
     const version = readdirSync(tools).sort((a, b) => a.localeCompare(b, undefined, {numeric: true})).at(-1);
@@ -69,7 +71,8 @@ async function dexdump(files, keep) {
             current.declares.add(`${name}:${found[1]}`);
         }
         if (!current.kept || /^\s+0x[0-9a-f]+ (line=|- 0x[0-9a-f]+ reg=)|^[0-9a-f]+:\s+\|\[/.test(line)) continue;
-        block.push(line.replace(/^[0-9a-f]+: [0-9a-f. ]*\|[0-9a-f]+: /, '').replace(/ \/\/ \w+@[0-9a-f]+$/, ''));
+        block.push(line.replace(/^[0-9a-f]+: [0-9a-f. ]*\|[0-9a-f]+: /, '').replace(/ \/\/ \w+@[0-9a-f]+$/, '')
+            .replace(/(\$\$ExternalSyntheticLambda)\d+/g, '$1'));
     }
     if (await new Promise(done => child.on('close', done))) throw new Error('dexdump failed');
     return classes;
