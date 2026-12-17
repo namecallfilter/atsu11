@@ -16,6 +16,10 @@ A [Reseam](https://reseam.app) patch source for Atsumaru. Its one patch, **Eleve
 
 ## Install
 
+Download `atsu-reader-arm64-v8a.apk` from the [latest release](https://github.com/namecallfilter/atsu11/releases/latest) and install it. It is Atsumaru for 64-bit ARM phones with the patch applied, under Atsumaru's own package name. Android doesn't install it over an Atsumaru signed with another key, such as the one from atsu.moe or one patched in Reseam Manager: uninstall that first. Every release is signed with the same key and installs over the one before. [Obtainium](https://github.com/ImranR98/Obtainium) can watch this repository for them.
+
+### With Reseam Manager
+
 1. [Add this source to Reseam Manager](https://reseam.app/add/?url=https%3A%2F%2Fgithub.com%2Fnamecallfilter%2Fatsu11), or choose **Add patch source** there and enter this repository's address. Manager shows the source's signing key before it trusts it:
 
    ```text
@@ -62,6 +66,8 @@ node --test tests/match.test.cjs
 ### Releases
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`. It runs the tests, builds and signs the bundle, publishes it with the `patches.json` Reseam Manager reads on a GitHub release, and updates the patch list above. It needs the signing key as the repository secret `BUNDLE_SIGNING_KEY_B64`: `base64 -w0 ~/.reseam/bundle-signing.key`.
+
+The release also carries the APK of the Atsumaru release in `apps/atsu/atsumaru.json`, patched with the bundle. It is signed with the key `reseam patch` made next to an earlier output, as the repository secrets `APK_SIGNING_KEY_B64` and `APK_SIGNING_CERT_B64`: `base64 -w0 ~/.reseam/atsu-reader.pk8` and `base64 -w0 ~/.reseam/atsu-reader.der`. Keep both files. An APK signed with another key doesn't install over the last release.
 
 ### New Atsumaru versions
 

@@ -1,11 +1,12 @@
 // Moves the patch to the Atsumaru release its own updater is offered, when nothing the patch depends on
 // changed in it. Sets `status` to current, updated or conflict; a conflict is described in build/atsumaru.md.
 //
-//   node .github/scripts/atsumaru.mjs            the daily check
-//   node .github/scripts/atsumaru.mjs --accept   after fixing a conflict: record the release as supported
+//   node .github/scripts/atsumaru.mjs                    the daily check
+//   node .github/scripts/atsumaru.mjs --accept           after fixing a conflict: record the release as supported
+//   node .github/scripts/atsumaru.mjs --download <file>  save the release the patch supports
 //
 // Needs JAVA_HOME, ANDROID_HOME, the Reseam CLI (RESEAM_BIN, or `reseam` on PATH) and wreq-js, installed the way
-// .github/workflows/atsumaru.yml does.
+// .github/actions/setup does.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -130,6 +131,18 @@ async function download(url) {
     return response;
 }
 
+async function downloadApk({key, sha256: checksum}, file) {
+    const bytes = Buffer.from(await (await download(CDN + key)).arrayBuffer());
+    if (sha256(bytes) !== checksum) throw new Error('The downloaded APK does not match its checksum');
+    writeFileSync(file, bytes);
+}
+
+const snapshot = JSON.parse(readFileSync(SNAPSHOT, 'utf8'));
+if (process.argv[2] === '--download') {
+    await downloadApk(snapshot.apk, process.argv[3]);
+    process.exit();
+}
+
 const latest = await (await download(API)).json();
 const apk = latest.apks['arm64-v8a'];
 if (![latest.versionName, apk.key, apk.sha256].every(value => /^[\w./-]+$/.test(value))) {
@@ -138,7 +151,6 @@ if (![latest.versionName, apk.key, apk.sha256].every(value => /^[\w./-]+$/.test(
 const source = readFileSync(PATCH, 'utf8');
 const literal = version => `"moe.atsu"("${version}")`;
 const current = source.match(/"moe\.atsu"\("([^"]+)"\)/)[1];
-const snapshot = JSON.parse(readFileSync(SNAPSHOT, 'utf8'));
 output('version', latest.versionName);
 if (!accept && latest.versionName === current) {
     output('status', 'current');
@@ -147,9 +159,7 @@ if (!accept && latest.versionName === current) {
 
 const work = mkdtempSync(join(tmpdir(), 'atsumaru-'));
 const file = join(work, 'atsu.apk');
-const bytes = Buffer.from(await (await download(CDN + apk.key)).arrayBuffer());
-if (sha256(bytes) !== apk.sha256) throw new Error('The downloaded APK does not match its checksum');
-writeFileSync(file, bytes);
+await downloadApk(apk, file);
 writeFileSync(PATCH, source.replace(literal(current), literal(latest.versionName)));
 
 const watched = {};

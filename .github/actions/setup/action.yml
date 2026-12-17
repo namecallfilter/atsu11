@@ -1,5 +1,5 @@
 name: Set up the build
-description: Java, Gradle, the Reseam CLI of the plugin's version, and the bundle signing key.
+description: Java, Gradle, the Reseam CLI of the plugin's version, the bundle signing key, and wreq-js for .github/scripts/atsumaru.mjs.
 
 inputs:
   signing-key:
@@ -26,3 +26,6 @@ runs:
         echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/bundle-signing.key"
         echo "RESEAM_BIN=$RUNNER_TEMP/reseam" >> "$GITHUB_ENV"
         echo "RESEAM_BUNDLE_KEY=$RUNNER_TEMP/bundle-signing.key" >> "$GITHUB_ENV"
+
+    - shell: bash
+      run: npm install --prefix .github/scripts --no-save --package-lock=false --ignore-scripts wreq-js@3.3.0

@@ -38,8 +38,25 @@ jobs:
       - name: Build the bundle
         run: ./gradlew bundle -PreleaseTag=$TAG --no-daemon
 
+      # Android installs an update only over an app signed with the same key.
+      - name: Patch Atsumaru
+        env:
+          SIGNING_KEY: ${{ secrets.APK_SIGNING_KEY_B64 }}
+          SIGNING_CERT: ${{ secrets.APK_SIGNING_CERT_B64 }}
+        run: |
+          node .github/scripts/atsumaru.mjs --download build/atsu.apk
+          echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/apk.pk8"
+          echo "$SIGNING_CERT" | base64 -d > "$RUNNER_TEMP/apk.der"
+          $RESEAM_BIN patch build/atsu.apk --bundle build/reseam/*.reseam \
+            --trust "$($RESEAM_BIN bundle pubkey --key "$RESEAM_BUNDLE_KEY")" \
+            --key "$RUNNER_TEMP/apk.pk8" --cert "$RUNNER_TEMP/apk.der" --output build/atsu-reader-arm64-v8a.apk
+
       - name: Publish the release
-        run: $RESEAM_BIN release patches build/reseam/*.reseam --tag $TAG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $RESEAM_BIN release patches build/reseam/*.reseam --tag $TAG
+          gh release upload $TAG build/atsu-reader-arm64-v8a.apk
 
       - name: Update the patch list in the README
         env:
