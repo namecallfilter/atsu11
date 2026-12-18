@@ -11,6 +11,7 @@
     "moe.atsu.novel.NovelPublicationKt*": "3a881330914b0e72d5b48b0240327b4a1334502462ddd15e50e2a784aeb3d6ca",
     "moe.atsu.novel.NovelReaderModel#tts": "bc335fb11f813080659a541a360a03b2bfd814bc64ff05553c5acfa570c3642d",
     "moe.atsu.novel.NovelReaderModel#getTts": "f34e81f9201b2b4d6d07728785ef13fd515fd42b5273bd7e32cdd09983bf1631",
+    "moe.atsu.novel.NovelReaderSession#write": "f51813d6531006ffdd7bae8860bfe1d217819cab9ed5627c825eddc741336242",
     "moe.atsu.novel.NovelReaderKt#markSpoken": "35544ecbedfcd2276651e3bb138d28ad2e8c891b58ed9e58ef56843bd1d0b92c",
     "moe.atsu.novel.NovelReaderKt#paragraphSelector": "8edb5cadeb25338e62b1887abb91b6932605d53af941c2551ac02a1cf385e53f",
     "moe.atsu.novel.NovelReaderActivity#listen": "ecb0220376f8ada58495d3c61fcc29a7e430a4c385eaede69360e3b248431a03",

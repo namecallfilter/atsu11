@@ -343,10 +343,12 @@ private class Player(
     }
 
     private fun next() {
-        val id = chapter?.id ?: return
+        val source = chapter ?: return
+        val count = source.paragraphs.size
         ended = true
-        tts.flush()
-        tts.queueNext(0, id)
+        // Atsu saves a chapter as read only when told it finished. Any other place in it is saved as 99% at most.
+        if (matched) tts.record.invoke(NovelTts.Spoken(source.id, count - 1, 0, 0, "", count), true)
+        tts.queueNext(0, source.id)
     }
 
     fun pause() {

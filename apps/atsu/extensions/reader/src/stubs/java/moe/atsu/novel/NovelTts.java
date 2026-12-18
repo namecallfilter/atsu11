@@ -10,6 +10,7 @@ public abstract class NovelTts {
     public NovelSettings settings;
     public androidx.compose.runtime.ParcelableSnapshotMutableState spoken$delegate;
     public androidx.compose.runtime.ParcelableSnapshotMutableState following$delegate;
+    public NovelReaderModel$tts$4$1 record;
     public long recordedAt;
     public abstract Status getStatus();
     public abstract void setStatus(Status status);

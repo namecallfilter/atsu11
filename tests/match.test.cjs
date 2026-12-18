@@ -261,7 +261,7 @@ test('live word updates, transport state and speed limits', async () => {
   assert.deepEqual(result.sought, [0]);
   assert.deepEqual(result.messages, [
     'loading', 'matched', wordAt([sentence], 0, 'words'), 'buffering', 'playing',
-    wordAt([sentence], 0, 'only'), 'paused', 'playing', 'ended',
+    wordAt([sentence], 0, 'only'), 'paused', 'playing', 'end', 'ended',
   ]);
 });
 
@@ -475,6 +475,18 @@ test('the chapter ends once narration passes its last word', async () => {
   });
   const result = await match('', options);
   assert.deepEqual(result.messages.slice(-3), [wordAt(chapter, 3, 'cold.'), 'end', 'paused']);
+});
+
+test('the last chapter of the book ends when Reader stops on its last word', async () => {
+  const {sections, options} = titled({
+    paragraph: 3,
+    async after({reader}) {
+      reader.word('cold. ', offsetOf(sections[1], 'cold.'));
+      reader.change('eof');
+    },
+  });
+  const result = await match('', options);
+  assert.deepEqual(result.messages.slice(-3), [wordAt(chapter, 3, 'cold.'), 'end', 'ended']);
 });
 
 test('narration that runs on into the next chapter is followed without a seek, heading included', async () => {

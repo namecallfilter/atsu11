@@ -258,6 +258,8 @@
             uninitialized: 'buffering', eof: 'ended', error: 'unavailable'};
         offState = player.subscribe(({status}) => {
             if (!inBook() || player.isDisposed) return clear();
+            // At the end of its book Reader can stop without its place passing the last word.
+            if (status === 'eof') narrating(Infinity);
             const next = states[status];
             if (next && previous !== next) send(previous = next);
         });
