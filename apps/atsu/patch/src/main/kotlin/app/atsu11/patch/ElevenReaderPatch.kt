@@ -1,5 +1,6 @@
 package app.atsu11.patch
 
+import app.atsu11.reader.bindings.PlaybackService
 import app.atsu11.reader.bindings.Reader
 import app.reseam.patch.*
 
@@ -30,6 +31,14 @@ val elevenReader = patch(Strings.elevenReader) {
         }
         for (script in listOf("library.js", "elevenreader.js", "highlight.js")) {
             files.copy("resources/$script", "assets/atsu11/$script")
+        }
+        manifest.addPermission("android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK")
+        manifest.edit {
+            findByTag("application").single().appendChild(createElement("service").apply {
+                this["android:name"] = PlaybackService.descriptor.removeSurrounding("L", ";").replace('/', '.')
+                this["android:foregroundServiceType"] = "mediaPlayback"
+                setBool("android:exported", false)
+            })
         }
     }
 }

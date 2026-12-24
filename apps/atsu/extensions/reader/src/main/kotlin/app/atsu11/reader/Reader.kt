@@ -181,6 +181,7 @@ private class Player(
     private var paused = false
     private var ended = false
     private var interrupted = false
+    private var playback: Playback? = null
     var selecting = false
 
     init {
@@ -244,14 +245,28 @@ private class Player(
 
     private fun busy() {
         matched = false
-        tts.status = Status.Loading
+        if (book != null && playback == null) {
+            playback = Playback(activity, prefs.getString("title:$novel", null), ::resume, { pause(tts) }, ::close)
+        }
+        show(Status.Loading)
         removeCallbacks(timeout)
         postDelayed(timeout, 60000)
+    }
+
+    private fun show(status: Status) {
+        tts.status = status
+        playback?.show(status, chapter?.heading)
+    }
+
+    private fun silence() {
+        playback?.close()
+        playback = null
     }
 
     private fun load(url: String?) {
         port?.close()
         port = null
+        silence()
         book = url
         showPage(false)
         busy()
@@ -286,6 +301,7 @@ private class Player(
         when (data) {
             "login" -> {
                 removeCallbacks(timeout)
+                silence()
                 sheet?.hide()
                 showPage(true)
             }
@@ -299,9 +315,9 @@ private class Player(
                 matched = true
                 if (paused) pause()
             }
-            "playing" -> if (paused) pause() else tts.status = Status.Playing
-            "paused" -> tts.status = Status.Paused
-            "buffering" -> if (!paused) tts.status = Status.Loading
+            "playing" -> if (paused) pause() else show(Status.Playing)
+            "paused" -> show(Status.Paused)
+            "buffering" -> if (!paused) show(Status.Loading)
             "end" -> next()
             "ended" -> close()
             "manual" -> failure("This chapter wasn't found in the ElevenReader book. Choose another book.")
@@ -353,6 +369,7 @@ private class Player(
 
     fun pause() {
         paused = true
+        playback?.show(Status.Paused, chapter?.heading)
         port?.postMessage(WebMessage("""{"action":"pause"}"""))
     }
 
@@ -436,6 +453,7 @@ private class Player(
         sheet?.dismiss()
         port?.close()
         port = null
+        silence()
         book = null
         matched = false
         browser.loadUrl("about:blank")
@@ -463,6 +481,7 @@ private class Player(
     override fun onDetachedFromWindow() {
         players.remove(tts)
         removeCallbacks(timeout)
+        silence()
         sheet?.dismiss()
         port?.close()
         removeView(browser)
