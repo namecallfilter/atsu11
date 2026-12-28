@@ -43,6 +43,8 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.APK_SIGNING_KEY_B64 }}
           SIGNING_CERT: ${{ secrets.APK_SIGNING_CERT_B64 }}
+          CAPSOLVER_KEY: ${{ secrets.CAPSOLVER_KEY }}
+          CAPSOLVER_PROXY: ${{ secrets.CAPSOLVER_PROXY }}
         run: |
           node .github/scripts/atsumaru.mjs --download build/atsu.apk
           echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/apk.pk8"

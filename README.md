@@ -77,4 +77,6 @@ The release also carries the APK of the Atsumaru release in `apps/atsu/atsumaru.
 - Nothing on the list changed: the workflow commits the new version, tags the next release and publishes it. Nobody has run that release on a device.
 - Otherwise it opens an issue that names what changed and links both APKs. Once the patch works on the new version, run `node .github/scripts/atsumaru.mjs --accept`, commit what it changes and push a tag.
 
+Cloudflare turns GitHub's runners away from `atsu.moe`, so the workflows send those requests through the static or sticky proxy in the repository secret `CAPSOLVER_PROXY` and ask CapSolver (`CAPSOLVER_KEY`) to solve a challenge when one still appears. The clearance is tied to the proxy's IP, so a rotating proxy won't work.
+
 When the patch comes to depend on more of Atsumaru, add an entry to `watched` in `apps/atsu/atsumaru.json` and run the script with `--accept` to fill it in. `Class*` is a class and the ones nested in it; `Class#method` is the methods of that name.

@@ -14,14 +14,19 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { stripVTControlCharacters } from 'node:util';
-import { fetch } from 'wreq-js';
+import { fetch, getEmulationHeaders } from 'wreq-js';
 
 const API = 'https://atsu.moe/api/android/latest';
 const CDN = 'https://cdn.atsu.moe/static/';
+const CAPSOLVER = 'https://api.capsolver.com';
 const PATCH = 'apps/atsu/patch/src/main/kotlin/app/atsu11/patch/ElevenReaderPatch.kt';
 const SNAPSHOT = 'apps/atsu/atsumaru.json';
 const STUBS = 'apps/atsu/extensions/reader/build/classes/java/stubs';
 const REPORT = 'build/atsumaru.md';
+const BROWSER = {browser: 'chrome', os: 'windows'};
+const USER_AGENT = getEmulationHeaders(BROWSER.browser, BROWSER.os).get('user-agent');
+const capKey = process.env.CAPSOLVER_KEY;
+const proxy = process.env.CAPSOLVER_PROXY;
 
 const accept = process.argv.includes('--accept');
 const reseam = process.env.RESEAM_BIN ?? 'reseam';
@@ -121,12 +126,54 @@ function declares(app, owner, member) {
     return !!found && (found.declares.has(member) || found.parents.some(parent => declares(app, parent, member)));
 }
 
+async function capSolver(method, body) {
+    const response = await globalThis.fetch(`${CAPSOLVER}/${method}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({clientKey: capKey, ...body}),
+    });
+    const result = await response.json();
+    if (result.errorId || result.errorCode) {
+        throw new Error(`CapSolver ${method} failed: ${result.errorDescription || result.errorCode || result.errorId}`);
+    }
+    return result;
+}
+
+// CapSolver's clearance is tied to the IP that solved it, so the proxy must be static or sticky.
+async function solveCloudflare(url, html) {
+    const {taskId} = await capSolver('createTask', {
+        task: {type: 'AntiCloudflareTask', websiteURL: url, proxy, userAgent: USER_AGENT, html},
+    });
+    for (let attempt = 0; attempt < 60; attempt++) {
+        await new Promise(done => setTimeout(done, 3000));
+        const result = await capSolver('getTaskResult', {taskId});
+        if (result.status === 'ready') return result.solution;
+    }
+    throw new Error('CapSolver did not finish the Cloudflare challenge in time');
+}
+
 // atsu.moe turns away Node's own fetch.
 async function download(url) {
-    const response = await fetch(url, {browser: 'chrome'});
+    const options = {...BROWSER, ...(proxy ? {proxy} : {})};
+    let response = await fetch(url, options);
     if (!response.ok) {
+        const html = await response.text();
         const mitigated = response.headers.get('cf-mitigated') ?? 'no cf-mitigated';
-        throw new Error(`${url} answered ${response.status} (${mitigated}): ${(await response.text()).slice(0, 300)}`);
+        if (response.status !== 403 || !capKey || !proxy) {
+            const missing = response.status === 403 && (!capKey || !proxy)
+                ? ' (set CAPSOLVER_KEY and a static CAPSOLVER_PROXY to solve it)' : '';
+            throw new Error(`${url} answered ${response.status} (${mitigated})${missing}: ${html.slice(0, 300)}`);
+        }
+        const solution = await solveCloudflare(url, html);
+        const cookies = solution.cookies ?? {cf_clearance: solution.token};
+        const cookie = Object.entries(cookies).filter(([, value]) => value)
+            .map(([name, value]) => `${name}=${value}`).join('; ');
+        const headers = {Cookie: cookie, ...(solution.userAgent ? {'User-Agent': solution.userAgent} : {})};
+        response = await fetch(url, {...options, headers});
+        if (!response.ok) {
+            const again = response.headers.get('cf-mitigated') ?? 'no cf-mitigated';
+            throw new Error(`${url} answered ${response.status} (${again}) after CapSolver: ${(await response.text()).slice(0, 300)}`);
+        }
     }
     return response;
 }

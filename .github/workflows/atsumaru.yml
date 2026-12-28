@@ -27,6 +27,9 @@ jobs:
 
       - name: Check the latest Atsumaru
         id: check
+        env:
+          CAPSOLVER_KEY: ${{ secrets.CAPSOLVER_KEY }}
+          CAPSOLVER_PROXY: ${{ secrets.CAPSOLVER_PROXY }}
         run: node .github/scripts/atsumaru.mjs
 
       - name: Commit and tag the new version
