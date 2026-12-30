@@ -50,7 +50,7 @@ The integration depends on the current [Reader library component](https://eleven
 
 ## Development
 
-Use JDK 17, the Android SDK with `ANDROID_HOME` set, and the [Reseam CLI](https://reseam.app/docs/cli/install/) of the plugin version in `settings.gradle.kts`, on `PATH` or at the path in `RESEAM_BIN`. The bundle is signed with `~/.reseam/bundle-signing.key`, or the key file `RESEAM_BUNDLE_KEY` names. Keep it out of the repository.
+Use JDK 17, the Android SDK with `ANDROID_HOME` set, and the latest [Reseam CLI](https://reseam.app/docs/cli/install/), on `PATH` or at the path in `RESEAM_BIN`. The build uses the latest Reseam plugin, or the version in `RESEAM_VERSION`; the CLI and the plugin have to be the same version. The bundle is signed with `~/.reseam/bundle-signing.key`, or the key file `RESEAM_BUNDLE_KEY` names. Keep it out of the repository.
 
 ```shell
 ./gradlew bundle

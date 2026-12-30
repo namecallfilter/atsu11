@@ -1,5 +1,5 @@
 name: Set up the build
-description: Java, Gradle, the Reseam CLI of the plugin's version, the bundle signing key, and wreq-js for .github/scripts/atsumaru.mjs.
+description: Java, Gradle, the latest Reseam CLI and plugin, the bundle signing key, and wreq-js for .github/scripts/atsumaru.mjs.
 
 inputs:
   signing-key:
@@ -20,10 +20,12 @@ runs:
       env:
         SIGNING_KEY: ${{ inputs.signing-key }}
       run: |
-        version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
-        curl -fsSL -o "$RUNNER_TEMP/reseam" "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
+        latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/Reseam/reseam/releases/latest)
+        version=${latest##*/v}
+        curl -fsSL -o "$RUNNER_TEMP/reseam" "https://github.com/Reseam/reseam/releases/download/v$version/reseam-linux-x64"
         chmod +x "$RUNNER_TEMP/reseam"
         echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/bundle-signing.key"
+        echo "RESEAM_VERSION=$version" >> "$GITHUB_ENV"
         echo "RESEAM_BIN=$RUNNER_TEMP/reseam" >> "$GITHUB_ENV"
         echo "RESEAM_BUNDLE_KEY=$RUNNER_TEMP/bundle-signing.key" >> "$GITHUB_ENV"
 

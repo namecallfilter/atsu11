@@ -9,7 +9,7 @@ pluginManagement {
 }
 
 plugins {
-    id("app.reseam.workspace") version "1.7.0"
+    id("app.reseam.workspace") version (System.getenv("RESEAM_VERSION") ?: "latest.release")
 }
 
 rootProject.name = "atsu-reader"
