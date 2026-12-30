@@ -1,14 +1,14 @@
 {
   "apk": {
-    "key": "android/98/f85dde92eb709067/atsu-arm64-v8a.apk",
-    "sha256": "f85dde92eb7090670a0348b9693671f384eec4d0c93b9ad5d3aef893de82eb4d"
+    "key": "android/99/dda32f4fe5e196d1/atsu-arm64-v8a.apk",
+    "sha256": "dda32f4fe5e196d1281c5da35aa81e9cc230188d3b4c50b3cff393a509671cb5"
   },
   "watched": {
-    "moe.atsu.novel.NovelTts*": "46dacb8cdcd2c4276f0c9571c9987f14aecdbf786409229fa66b62075fa99a50",
+    "moe.atsu.novel.NovelTts*": "e6fbf25219317a1a8fb86400f758c8e7b7f9b59c4ca5fcac0f4eae17e4edf0d1",
     "moe.atsu.novel.SpokenSpot*": "2426c7def090d7f9d0cfe9877a7f30ed9675c65db9f5e8a156be0120fb4e07e7",
-    "moe.atsu.novel.NovelChapter*": "0734658e78f5407419134965f9884dd73ef77616c19815885d7e2fc1b4b9a734",
-    "moe.atsu.novel.NovelChapterStore*": "79ef8c0f646b51d1fde53828f842749b8832967394e8ac543d83285ec9380447",
-    "moe.atsu.novel.NovelPublicationKt*": "9aed8c70f36f35327ace02fbed02aa73d5451787d011fff73b7c022850f76740",
+    "moe.atsu.novel.NovelChapter*": "8b4254de85fe2333edb24c35e2fd26a9972c2ec961147b0d0bbec2f752f96eb5",
+    "moe.atsu.novel.NovelChapterStore*": "07b17f5b795a8a6cae5d83bfc8a0e53c88ba9267f43aaa8752ebf40b40bb5110",
+    "moe.atsu.novel.NovelPublicationKt*": "8ab689679b20215a8f426a0f2114cb91e7d47b71a0e38eaf002b9e44a742573d",
     "moe.atsu.novel.NovelReaderModel#tts": "bc335fb11f813080659a541a360a03b2bfd814bc64ff05553c5acfa570c3642d",
     "moe.atsu.novel.NovelReaderModel#getTts": "f34e81f9201b2b4d6d07728785ef13fd515fd42b5273bd7e32cdd09983bf1631",
     "moe.atsu.novel.NovelReaderSession#write": "f51813d6531006ffdd7bae8860bfe1d217819cab9ed5627c825eddc741336242",
